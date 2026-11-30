@@ -1,0 +1,57 @@
+name: Desktop packages
+
+# Builds the Pokecharm desktop app on hosted macOS and Windows runners.
+# The packages are unsigned. See desktop/README.md for signing and notarisation.
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'desktop/**'
+      - 'public/assets/creatures/**'
+      - 'sound/**'
+      - 'src/companions.ts'
+      - 'src/creature-animation.ts'
+      - 'src/creature-registry.ts'
+      - 'src/dialogue.ts'
+      - '.github/workflows/desktop.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        working-directory: desktop
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 12.21.0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+          cache-dependency-path: desktop/pnpm-lock.yaml
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Build the desktop package
+        run: pnpm tauri build
+
+      - name: Upload packages
+        uses: actions/upload-artifact@v4
+        with:
+          name: pokecharm-desktop-${{ matrix.os }}
+          path: desktop/src-tauri/target/release/bundle/
+          if-no-files-found: error

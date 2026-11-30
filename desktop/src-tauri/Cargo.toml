@@ -1,0 +1,18 @@
+[package]
+name = "pokecharm-desktop"
+version = "0.1.0"
+description = "Pokecharm desktop companion"
+edition = "2021"
+rust-version = "1.77.2"
+
+[lib]
+name = "pokecharm_desktop_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+# macos-private-api is required for transparent windows on macOS. It keeps the app
+# outside the Mac App Store.
+tauri = { version = "2", features = ["macos-private-api", "tray-icon"] }

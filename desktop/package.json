@@ -1,0 +1,21 @@
+{
+  "name": "pokecharm-desktop",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "prepare:assets": "node scripts/prepare-assets.mjs",
+    "dev": "pnpm run prepare:assets && vite",
+    "build": "pnpm run prepare:assets && tsc --noEmit && vite build",
+    "tauri": "tauri"
+  },
+  "dependencies": {
+    "@tauri-apps/api": "^2"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "^2",
+    "@types/node": "^22.20.5",
+    "typescript": "~7.0.2",
+    "vite": "^8.3.6"
+  }
+}
