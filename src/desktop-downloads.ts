@@ -4,7 +4,7 @@
 //
 // Keep DESKTOP_DOWNLOADS_PUBLISHED false until a release exists and both links have been checked to
 // return the installer files. While it is false, the cards keep showing "Coming soon" and no link is shown.
-export const DESKTOP_DOWNLOADS_PUBLISHED = false
+export const DESKTOP_DOWNLOADS_PUBLISHED = true
 
 const LATEST_RELEASE = 'https://github.com/sanwillcreate/pokecharm/releases/latest/download'
 
