@@ -177,3 +177,23 @@ main[data-mode='desktop'] .mode-website {
     min-width: 0;
   }
 }
+
+/* Download link on a platform card. Shown only when DESKTOP_DOWNLOADS_PUBLISHED is true. */
+.platform-download {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  padding: 0 18px;
+  border-radius: 999px;
+  background: #54b8e8;
+  color: #fff;
+  font: 600 15px/1 'Space Grotesk', sans-serif;
+  text-decoration: none;
+}
+.platform-download:hover {
+  background: #3aa3d6;
+}
+.platform-download:focus-visible {
+  outline: 3px solid #19262d;
+  outline-offset: 3px;
+}

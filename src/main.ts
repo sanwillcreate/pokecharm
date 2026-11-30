@@ -9,6 +9,7 @@ import { mountCompanionInstaller } from './companion-installer'
 import { mountHeroShowcase } from './hero-showcase'
 import { mountCompanionPreview } from './widget'
 import { inject } from '@vercel/analytics'
+import { DESKTOP_DOWNLOADS, DESKTOP_DOWNLOADS_PUBLISHED } from './desktop-downloads'
 
 // Initialize Vercel Web Analytics
 inject()
@@ -83,20 +84,24 @@ app.innerHTML = `
           <div class="mode-website"><p class="eyebrow">Make them at home</p><h2>Your companion,<br><em>your corner of the web.</em></h2></div>
           <div class="mode-desktop"><p class="eyebrow">Get the desktop app</p><h2>Your companion,<br><em>on your desktop.</em></h2></div>
           <p class="mode-website">Choose a companion, give them a name, and add them to your site.</p>
-          <p class="mode-desktop">Desktop downloads are listed below. Each platform has its own app, and none is available yet.</p>
+          <p class="mode-desktop">${DESKTOP_DOWNLOADS_PUBLISHED ? 'Download the app for your platform below.' : 'Desktop downloads are listed below. Each platform has its own app, and none is available yet.'}</p>
         </div>
         <div id="companion-installer" class="mode-website"></div>
         <div class="desktop-install mode-desktop" id="desktop-install">
           <article class="platform-card" aria-labelledby="platform-mac">
             <p class="platform-os">macOS</p>
             <h3 id="platform-mac">Mac desktop app</h3>
-            <p class="platform-status" role="status"><strong>Coming soon.</strong> No macOS build is available yet.</p>
+            ${DESKTOP_DOWNLOADS_PUBLISHED
+              ? `<p class="platform-status"><a class="platform-download" href="${DESKTOP_DOWNLOADS.macos.url}" download>Download for Mac</a></p>`
+              : '<p class="platform-status" role="status"><strong>Coming soon.</strong> No macOS build is available yet.</p>'}
             <p class="platform-note">The Mac app is a separate download. It won’t run on Windows.</p>
           </article>
           <article class="platform-card" aria-labelledby="platform-win">
             <p class="platform-os">Windows</p>
             <h3 id="platform-win">Windows desktop app</h3>
-            <p class="platform-status" role="status"><strong>Coming soon.</strong> No Windows build is available yet.</p>
+            ${DESKTOP_DOWNLOADS_PUBLISHED
+              ? `<p class="platform-status"><a class="platform-download" href="${DESKTOP_DOWNLOADS.windows.url}" download>Download for Windows</a></p>`
+              : '<p class="platform-status" role="status"><strong>Coming soon.</strong> No Windows build is available yet.</p>'}
             <p class="platform-note">The Windows app is a separate download. It won’t run on Mac.</p>
           </article>
           <div class="uninstall-note">

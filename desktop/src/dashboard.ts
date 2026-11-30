@@ -6,6 +6,8 @@ import { companions, type CompanionId } from '../../src/companions'
 import { NAME_MAX_LENGTH, SIZE_LABELS, companionWindowSize, loadSettings, saveSettings, type CompanionSize, type Settings } from './settings'
 import { mountCompanionSprite, type MountedSprite } from './sprite'
 import { isTauri } from './tauri'
+import { availableMonitors, currentMonitor, type Monitor } from '@tauri-apps/api/window'
+import { bottomRightPosition, fitsInside, type Point, type Rect } from './launch-position'
 
 document.documentElement.dataset.view = 'dashboard'
 
@@ -172,15 +174,29 @@ async function refreshCompanionState() {
   }
 }
 
-function placementFor(position: { x: number; y: number } | null, size: CompanionSize) {
-  if (!position) return null
-  const { width, height } = companionWindowSize(size)
-  const fits =
-    position.x >= 0 &&
-    position.y >= 0 &&
-    position.x + width <= window.screen.availWidth &&
-    position.y + height <= window.screen.availHeight
-  return fits ? { x: position.x, y: position.y } : null
+// The usable area of a monitor in logical (CSS) pixels. The work area already excludes the Dock on
+// macOS and the taskbar on Windows, so companions never open underneath them.
+function usableArea(monitor: Monitor): Rect {
+  const scale = monitor.scaleFactor
+  return {
+    x: monitor.workArea.position.x / scale,
+    y: monitor.workArea.position.y / scale,
+    width: monitor.workArea.size.width / scale,
+    height: monitor.workArea.size.height / scale,
+  }
+}
+
+// Where a companion window opens. A saved position (from an earlier drag) is kept while the whole
+// window still fits on a connected screen's usable area. Otherwise, including after a display change
+// leaves the saved position off-screen, the window opens at the bottom-right of the usable area of the
+// screen the dashboard is on. If no screen can be read, the system centres the window.
+async function launchPositionFor(size: CompanionSize, saved: Point | null): Promise<Point | { center: true }> {
+  const windowSize = companionWindowSize(size)
+  const screens = (await availableMonitors().catch(() => [])).map(usableArea)
+  if (screens.length === 0) return { center: true }
+  if (saved && screens.some((area) => fitsInside(area, saved, windowSize))) return saved
+  const active = await currentMonitor().catch(() => null)
+  return bottomRightPosition(active ? usableArea(active) : screens[0], windowSize)
 }
 
 async function launchCompanion() {
@@ -212,7 +228,7 @@ async function launchCompanion() {
       alwaysOnTop: true,
       skipTaskbar: true,
       resizable: false,
-      ...(placementFor(settings.position, settings.size) ?? { center: true }),
+      ...(await launchPositionFor(settings.size, settings.position)),
     })
     await new Promise<void>((resolve, reject) => {
       void companionWindow.once('tauri://created', () => resolve())
