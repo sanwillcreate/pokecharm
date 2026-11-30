@@ -37,7 +37,7 @@ app.innerHTML = `
         <h1 class="mode-website">Your website deserves<br><em>a little companion.</em></h1>
         <h1 class="mode-desktop">A little companion<br><em>for your desktop.</em></h1>
         <p class="hero-subtitle mode-website">A friendly pixel companion that lives in a corner of your site, greets visitors, and makes the place feel like yours.</p>
-        <p class="hero-subtitle mode-desktop">A pixel companion that lives on your Mac or Windows desktop, keeps you company while you work, and stays out of the way when you don’t need it. The desktop app is not available yet.</p>
+        <p class="hero-subtitle mode-desktop">A pixel companion that lives on your Mac or Windows desktop, keeps you company while you work, and stays out of the way when you don’t need it.</p>
         <div class="hero-actions mode-desktop"><a class="button button-dark" href="#desktop-install">See desktop status</a><a class="text-link" href="#desktop-preview">Preview the companions</a></div>
         <div class="hero-actions mode-website"><a class="button button-dark" href="#preview">Meet your companion</a><a class="text-link" href="#how-it-works">See how it works</a></div>
       </div>
