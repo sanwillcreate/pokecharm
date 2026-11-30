@@ -1,4 +1,5 @@
 import { loadSettings } from './settings'
+import { LOAD_RESERVE_MS, PlaybackTracker } from './playback'
 
 // Click sound. Each companion plays sound/<companion-id>.mp3, copied into the app at build time
 // by scripts/prepare-assets.mjs. The file is fetched and decoded with the Web Audio API.
@@ -28,7 +29,10 @@ function audioContext(): AudioContext | null {
 export function createClickSound(companionId: string): ClickSound {
   let buffer: AudioBuffer | null = null
   let loading: Promise<AudioBuffer | null> | null = null
-  const active = new Set<AudioBufferSourceNode>()
+  // The sources that are playing now, by playback id, so stop() can end them.
+  const active = new Map<number, AudioBufferSourceNode>()
+  // One tracker per companion: a click cannot start this sound again while it is still playing or loading.
+  const tracker = new PlaybackTracker()
 
   const load = (): Promise<AudioBuffer | null> => {
     if (buffer) return Promise.resolve(buffer)
@@ -63,17 +67,39 @@ export function createClickSound(companionId: string): ClickSound {
       if (!context) return
       // Synchronous, inside the click: this is what lets the web view start audio.
       void context.resume().catch((error: unknown) => console.error('Click sound: AudioContext.resume failed', error))
-      void load().then((decoded) => {
-        // Check the setting again here, so turning sound off while a file is still loading
-        // also stops this playback.
-        if (!decoded || !loadSettings().soundEnabled) return
-        const source = context.createBufferSource()
-        source.buffer = decoded
-        source.connect(context.destination)
-        active.add(source)
-        source.onended = () => active.delete(source)
-        source.start()
-      })
+
+      const now = performance.now()
+      // Already playing or loading: do not start another copy on top of it.
+      if (tracker.isPlaying(now)) return
+      const reservation = tracker.begin(now, LOAD_RESERVE_MS)
+
+      load()
+        .then((decoded) => {
+          tracker.end(reservation)
+          // Check the setting again here, so turning sound off while a file is still loading
+          // also stops this playback.
+          if (!decoded || !loadSettings().soundEnabled) return
+          const source = context.createBufferSource()
+          source.buffer = decoded
+          source.connect(context.destination)
+          const playback = tracker.begin(performance.now(), decoded.duration * 1000)
+          active.set(playback, source)
+          const finish = () => {
+            tracker.end(playback)
+            active.delete(playback)
+          }
+          source.onended = finish
+          try {
+            source.start()
+          } catch (error) {
+            finish()
+            console.error(`Click sound for "${companionId}" could not start:`, error)
+          }
+        })
+        .catch((error: unknown) => {
+          tracker.end(reservation)
+          console.error(`Click sound for "${companionId}" failed:`, error)
+        })
     },
     stop() {
       active.forEach((source) => {
@@ -84,6 +110,7 @@ export function createClickSound(companionId: string): ClickSound {
         }
       })
       active.clear()
+      tracker.clear()
     },
   }
 }

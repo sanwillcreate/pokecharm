@@ -28,6 +28,7 @@ app.innerHTML = `
         <div class="mode-switch" role="group" aria-label="Where should your companion live?">
           <span class="mode-switch-label">Where should your companion live?</span>
           <div class="mode-switch-options">
+            <span class="mode-indicator" aria-hidden="true"></span>
             <button class="mode-option is-active" type="button" data-mode-option="website" aria-pressed="true">Website</button>
             <button class="mode-option" type="button" data-mode-option="desktop" aria-pressed="false">Desktop</button>
           </div>
@@ -66,7 +67,6 @@ app.innerHTML = `
       <div class="wrap">
         <div class="section-heading">
           <div><p class="eyebrow">On your desktop</p><h2>Four companions,<br><em>one little desktop.</em></h2></div>
-          <p>The same companions as the website, made for a desktop instead of a web page.</p>
         </div>
         <div class="desktop-stage" role="group" aria-label="Illustrative preview of the four companions on a desktop">
           <figure class="desktop-companion"><span class="desktop-sprite"><span class="selection-thumb-art" data-thumb="spark"><span class="creature-sprite"></span></span></span><figcaption><b>Spark</b> Bright</figcaption></figure>
@@ -180,8 +180,24 @@ const setMode = (mode: 'website' | 'desktop') => {
   })
 }
 modeOptions.forEach((option) => {
-  option.addEventListener('click', () => setMode(option.dataset.modeOption === 'desktop' ? 'desktop' : 'website'))
+  option.addEventListener('click', () => {
+    setMode(option.dataset.modeOption === 'desktop' ? 'desktop' : 'website')
+    placeModeIndicator()
+  })
 })
+
+// The sliding selection sits behind the selected option. Its width and position follow that option,
+// so it stays correct after the font loads, on resize, and when the layout changes to two columns.
+const modeIndicator = document.querySelector<HTMLElement>('.mode-indicator')
+const placeModeIndicator = () => {
+  const selected = document.querySelector<HTMLElement>('.mode-option.is-active')
+  if (!selected || !modeIndicator) return
+  modeIndicator.style.width = `${selected.offsetWidth}px`
+  modeIndicator.style.transform = `translateX(${selected.offsetLeft}px)`
+}
+placeModeIndicator()
+window.addEventListener('resize', placeModeIndicator)
+void document.fonts?.ready.then(placeModeIndicator)
 
 const heroShowcase = mountHeroShowcase(document.querySelector<HTMLElement>('#hero-showcase')!)
 window.addEventListener('pagehide', heroShowcase, { once: true })
